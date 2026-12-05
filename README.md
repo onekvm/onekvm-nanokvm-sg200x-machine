@@ -93,7 +93,8 @@ not mean every mode has been verified on hardware.
 
 Pro presets and the Pro capture chip hook live in `onekvm-nanokvm-pro-machine`.
 
-Capture chip initialization is shared by Pro and Cube/PCIe. Executable hooks
+Capture chip initialization, shared by Pro and Cube/PCIe, comes from
+`onekvm-system-lifecycle` (`capture-chip-init/`). Executable hooks
 in `/usr/libexec/onekvm/capture-chip-init.d/` run in filename order before
 MMF modules and Core. Firmware updates use the `10-` prefix and chip
 information uses `20-`; a failed hook stops the remaining hooks and leaves
