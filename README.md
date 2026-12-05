@@ -15,17 +15,11 @@ The repository provides:
 - first-boot migration to the NanoKVM A/B rootfs and userdata layout;
 - an early initramfs OLED status module;
 - the Pro Desk startup logo and installation progress splash;
-- NanoKVM storage provisioning and mount services;
-- RAUC slot health confirmation and failure handling.
+- NanoKVM storage provisioning and mount services.
 
-After boot validation, the RAUC slot state is cached under `/run/onekvm` and
-the RAUC D-Bus service is stopped. Read-only update status requests use the
-cache; update and slot-switch operations invalidate it and activate RAUC on
-demand.
-
-The `onekvm-boot-success.timer` starts after normal startup and slot validation,
-then clears `/boot/boot_retry_time.txt` two minutes later while OneKVM is active.
-The initramfs retry counter and tenth-attempt Recovery entry belong to
+RAUC slot health confirmation and the boot counter cleanup
+(`onekvm-boot-success.timer`) come from `onekvm-system-lifecycle`. The
+initramfs retry counter and tenth-attempt Recovery entry belong to
 `onekvm-nanokvm-recovery`.
 
 These lifecycle components live here because they depend on the NanoKVM SD
