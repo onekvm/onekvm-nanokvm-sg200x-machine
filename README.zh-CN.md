@@ -118,8 +118,8 @@ Pro Desk 使用单次绘制的 RGB565 [启动画面](https://github.com/onekvm/o
 
 ## 共用存储
 
-`storage/storage-layout.sh`、`storage/build-image.py` 和 firstboot hook 由
-Cube/PCIe、Pro SD、Pro eMMC 共用。profile 定义几何，root 参数选择介质和槽位，
+[onekvm-system-lifecycle](https://github.com/onekvm/onekvm-system-lifecycle/tree/main/storage) 的
+`storage-layout.sh`、`build-image.py` 和本仓库的 firstboot hook 由 Cube/PCIe、Pro SD、Pro eMMC 共用。profile 定义几何，root 参数选择介质和槽位，
 设备不明确时拒绝写入。SD 安装镜像首启展开；Pro eMMC 使用 cmdline 分区，保留
 厂商启动链前缀。`storage-layout.sh` 另为 NanoKVM Go 和 PicoKVM 的 Recovery 识别其 SD 卡：
 两者的 U-Boot 只传 `rauc.slot`，因此按设备树机型、镜像磁盘标识和精确偏移选择（Go 与

@@ -142,8 +142,9 @@ invocation has a 15-second userspace timeout and 2-second kill grace period;
 kernel I/O stalls can still outlive a userspace timeout. Mounted partitions
 and whole disks are rejected by device number, including mount aliases.
 
-`storage/storage-layout.sh`, `storage/build-image.py`, and the firstboot hook
-are shared by Cube/PCIe, Pro SD, and Pro eMMC. Profiles define geometry;
+`storage-layout.sh` and `build-image.py` from
+[onekvm-system-lifecycle](https://github.com/onekvm/onekvm-system-lifecycle/tree/main/storage)
+and this repository’s firstboot hook are shared by Cube/PCIe, Pro SD, and Pro eMMC. Profiles define geometry;
 root parameters select the medium and slot, and ambiguous devices are rejected.
 SD installers are compact carriers expanded on first boot. Pro eMMC uses
 cmdline partitions and preserves the vendor bootloader prefix.
