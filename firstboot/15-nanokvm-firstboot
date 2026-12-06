@@ -737,7 +737,12 @@ nanokvm_migrate_overlay() {
 
 nanokvm_run() {
     nanokvm_start_splash
-    . /usr/lib/onekvm/storage-layout.sh
+    if [ ! -r /usr/lib/onekvm/storage-layout.sh ]; then
+        # The layout is needed before we can safely resolve any storage device.
+        info "OneKVM: storage layout library missing; skipping storage initialization"
+        return 1
+    fi
+    . /usr/lib/onekvm/storage-layout.sh || nanokvm_die "cannot load the storage layout library"
     onekvm_storage_select || nanokvm_die "cannot identify boot medium"
     loader_type=c
     [ "$storage_media" = nanokvm ] || loader_type=e
@@ -761,7 +766,14 @@ nanokvm_run() {
     # Do not write an unrecognized layout. Carrier geometry is sufficient
     # for FAT repair; its bootgrow marker is still required for migration.
     if onekvm_storage_validate 2>/dev/null || onekvm_storage_carrier_geometry; then
-        . /usr/lib/onekvm/boot-fat.sh
+        if [ ! -r /usr/lib/onekvm/boot-fat.sh ]; then
+            # Keep Recovery from automatically using an unchecked boot FAT.
+            mkdir -p /run/onekvm-boot-fat &&
+                printf 'failed\n' >/run/onekvm-boot-fat/status
+            info "OneKVM: boot FAT library missing; skipping storage initialization"
+            return 1
+        fi
+        . /usr/lib/onekvm/boot-fat.sh || nanokvm_die "cannot load the boot FAT library"
         onekvm_boot_fat_check
     fi
     nanokvm_read_splash_language

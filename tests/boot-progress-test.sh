@@ -1,5 +1,5 @@
 #!/bin/sh
-# The initramfs draws the boot bar and hands its last value to the root system.
+# Firstboot checkpoints when the Pro boot splash is available.
 set -eu
 project=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 work=$(mktemp -d)
@@ -29,35 +29,4 @@ progress storage
 OUT
 cmp "$work/expected" "$work/calls"
 
-# Units name checkpoints in boot order and finish before the screen service.
-[ "$(ls "$project"/boot-splash/systemd/*.service | wc -l)" -eq 3 ]
-names=$(sed -n '/boot_stages\[\] = {/,/};/p' "$project/boot-splash/onekvm-boot-splash.c" | grep -o '"[a-z]*"' | tr -d '"' | tr '\n' ' ')
-[ "$names" = "storage early sysinit basic screen done " ]
-for stage in early sysinit basic; do
-    unit=$project/boot-splash/systemd/onekvm-boot-progress-$stage.service
-    grep -qx "ExecStart=-/usr/sbin/onekvm-boot-splash progress $stage" "$unit"
-    grep -qx 'Before=onekvm-device-screen-display.service' "$unit"
-    grep -qx 'DefaultDependencies=no' "$unit"
-    grep -qx 'RemainAfterExit=yes' "$unit"
-    # Never hold up a target; the stages only order among themselves.
-    ! grep -q '^Before=.*\.target' "$unit"
-done
-grep -qx 'After=sysinit.target onekvm-boot-progress-early.service' \
-    "$project/boot-splash/systemd/onekvm-boot-progress-sysinit.service"
-grep -qx 'After=basic.target onekvm-boot-progress-sysinit.service' \
-    "$project/boot-splash/systemd/onekvm-boot-progress-basic.service"
-
-# The initramfs module starts the animator in the background, after Recovery.
-: >"$work/calls"
-. "$project/boot-splash/initramfs/80-bootprogress"
-module=80-bootprogress
-module=${module#*-}
-module=${module%%-*}
-[ "$module" = bootprogress ]
-# Recovery is 20-recovery; the root filesystem is mounted from 85 on.
-[ "$(ls "$project/boot-splash/initramfs")" = 80-bootprogress ]
-bootprogress_run
-wait
-[ "$(cat "$work/calls")" = animate ]
-
-echo 'boot progress hand-off tests passed'
+echo 'firstboot boot bar tests passed'

@@ -9,21 +9,14 @@
 - I2C 探针和板型检测脚本；
 - Alpha、Beta、PCIe 和 Lite 的 GPIO ATX 配置；
 - OneKVM 机器能力描述；
-- NanoKVM 只读 EDID 预设；
 - systemd、udev 和内核模块加载配置。
 - 首次启动时迁移为 NanoKVM A/B rootfs 和 userdata 分区布局；
 - initramfs 早期 OLED 状态模块；
-- Pro Desk 的启动 Logo 和系统安装进度画面；
-- NanoKVM 存储创建和挂载服务；
-- RAUC slot 健康确认和失败处理。
+- NanoKVM 存储创建和挂载服务。
 
-开机验证完成后，RAUC 槽位状态会缓存在 `/run/onekvm`，RAUC D-Bus 服务随即
-停止。只读升级状态查询使用缓存；执行升级或切换槽位时会使缓存失效，并按需
-启动 RAUC。
-
-正常启动及槽位验证完成后，`onekvm-boot-success.timer` 开始计时；两分钟后确认
-OneKVM 仍在运行，再删除 `/boot/boot_retry_time.txt`。initramfs 计数及第十次
-启动进入 Recovery 的逻辑由 `onekvm-nanokvm-recovery` 维护。
+RAUC 槽位健康确认和启动计数清零（`onekvm-boot-success.timer`）来自
+`onekvm-system-lifecycle`。initramfs 计数及第十次启动进入 Recovery 的逻辑由
+`onekvm-nanokvm-recovery` 维护。
 
 这些生命周期组件依赖 NanoKVM SD 分区布局、启动标记、GPIO/OLED 拓扑和机器
 服务，因此和机器支持代码放在同一个仓库中维护。
@@ -51,11 +44,10 @@ Core 取此值与视频后端上限的较小值；手动码率仍使用后端支
 
 ## EDID 预设
 
-机型包将对应机型的 EDID 预设安装到 `/usr/share/onekvm/edid/presets/`。
+机型包将 `onekvm-distro` 维护的预设安装到 `/usr/share/onekvm/edid/presets/`。
 Core 显示设置和 EDID 编辑器读取同一个目录，未安装编辑器时预设仍可使用。
 机型包同时安装 `factory.edid.bin` 和 `1080p60.edid.bin`，所有机型是同一个
-文件（`onekvm-distro` 的 `onekvm-machine-files.inc`），恢复出厂 EDID 使用这一份；
-本仓库只提供其余适合自身硬件的预设。
+文件（`onekvm-distro` 的 `onekvm-machine-files.inc`），恢复出厂 EDID 使用这一份。
 
 显示设置和编辑器按首选模式及标称刷新率，将已知预设统一显示为
 `宽×高 @ 刷新率 Hz`，`factory` 显示为“出厂预设”。
@@ -89,10 +81,10 @@ HDMI TMDS 时钟上限覆盖所有声明的时序，包括 VGA 回退，并按 5
 已校验 EDID 校验和、时序及上限；非常规模式仍取决于源显卡、环出显示器与采集固件，
 预设存在不代表所有模式均已完成实机采集验证。
 
-Pro 的预设和采集芯片 hook 在 `onekvm-nanokvm-pro-machine` 仓库。
+Pro 的采集芯片 hook 在 `onekvm-nanokvm-pro-machine` 仓库。
 
-Pro 与 Cube/PCIe 共用采集芯片初始化服务。它在 MMF 模块和 Core 启动前按文件名
-顺序执行 `/usr/libexec/onekvm/capture-chip-init.d/` 下的可执行 hook：固件升级
+Pro 与 Cube/PCIe 共用采集芯片初始化服务，由 `onekvm-system-lifecycle` 的
+`capture-chip-init/` 提供。它在 MMF 模块和 Core 启动前按文件名顺序执行 `/usr/libexec/onekvm/capture-chip-init.d/` 下的可执行 hook：固件升级
 使用 `10-` 前缀，芯片信息使用 `20-`。任一 hook 失败会停止后续 hook，采集不可用；
 Core 仍会启动，网页、SSH 和屏幕照常可用。Core 不等待 MMF 模块：模块加载完成、
 加载脚本释放 LT6911 锁之后，视频源才打开。PCIe 固件 hook 遇到 C、D 或其他 UXC
@@ -120,14 +112,14 @@ initramfs 的安装与恢复画面优先交给 C906L，发送命令后必须在 
 证明显示服务可用。没有有效标记或新 ACK 时，早期模块探测 Cube / PCIe OLED 并直接绘制。
 普通系统的 OLED 服务仍通过 C906L 工作，不使用这条 initramfs 硬件探测路径。
 
-Pro Desk 使用单次绘制的 RGB565 [启动画面](boot-splash/README.md)：在存储初始化
+Pro Desk 使用单次绘制的 RGB565 [启动画面](https://github.com/onekvm/onekvm-nanokvm-pro-machine/tree/main/boot-splash)：在存储初始化
 之前显示 OneKVM Logo，新镜像首启时显示英文安装阶段，随后保留启动画面直到常规
 屏幕服务接管。显示失败不会阻止安装或启动。
 
 ## 共用存储
 
-`storage/storage-layout.sh`、`storage/build-image.py` 和 firstboot hook 由
-Cube/PCIe、Pro SD、Pro eMMC 共用。profile 定义几何，root 参数选择介质和槽位，
+[onekvm-system-lifecycle](https://github.com/onekvm/onekvm-system-lifecycle/tree/main/storage) 的
+`storage-layout.sh`、`build-image.py` 和本仓库的 firstboot hook 由 Cube/PCIe、Pro SD、Pro eMMC 共用。profile 定义几何，root 参数选择介质和槽位，
 设备不明确时拒绝写入。SD 安装镜像首启展开；Pro eMMC 使用 cmdline 分区，保留
 厂商启动链前缀。`storage-layout.sh` 另为 NanoKVM Go 和 PicoKVM 的 Recovery 识别其 SD 卡：
 两者的 U-Boot 只传 `rauc.slot`，因此按设备树机型、镜像磁盘标识和精确偏移选择（Go 与

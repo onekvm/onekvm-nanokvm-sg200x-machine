@@ -5,7 +5,7 @@ set -eu
 project=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-. "$project/storage/storage-layout.sh"
+. "${ONEKVM_STORAGE_DIR:-$project/../onekvm-system-lifecycle/storage}/storage-layout.sh"
 . "$project/firstboot/15-nanokvm-firstboot"
 export ONEKVM_STORAGE_SYSFS=$work/sys
 export ONEKVM_CMDLINE_FILE=$work/cmdline

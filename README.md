@@ -10,22 +10,14 @@ The repository provides:
 - a small I2C probe and board-detection script;
 - Alpha, Beta, PCIe, and Lite GPIO ATX profiles;
 - the OneKVM machine capability description;
-- read-only NanoKVM EDID presets;
 - systemd, udev, and module-loading integration files.
 - first-boot migration to the NanoKVM A/B rootfs and userdata layout;
 - an early initramfs OLED status module;
-- the Pro Desk startup logo and installation progress splash;
-- NanoKVM storage provisioning and mount services;
-- RAUC slot health confirmation and failure handling.
+- NanoKVM storage provisioning and mount services.
 
-After boot validation, the RAUC slot state is cached under `/run/onekvm` and
-the RAUC D-Bus service is stopped. Read-only update status requests use the
-cache; update and slot-switch operations invalidate it and activate RAUC on
-demand.
-
-The `onekvm-boot-success.timer` starts after normal startup and slot validation,
-then clears `/boot/boot_retry_time.txt` two minutes later while OneKVM is active.
-The initramfs retry counter and tenth-attempt Recovery entry belong to
+RAUC slot health confirmation and the boot counter cleanup
+(`onekvm-boot-success.timer`) come from `onekvm-system-lifecycle`. The
+initramfs retry counter and tenth-attempt Recovery entry belong to
 `onekvm-nanokvm-recovery`.
 
 These lifecycle components live here because they depend on the NanoKVM SD
@@ -46,12 +38,12 @@ The recipe keeps its existing package name for upgrade compatibility.
 
 ## EDID presets
 
-The machine package installs its model-specific presets under
+The machine package installs the presets maintained in `onekvm-distro` under
 `/usr/share/onekvm/edid/presets/`. Core Display settings and the EDID editor
 read this same directory, and presets remain available without the editor.
 The package also installs `factory.edid.bin` and `1080p60.edid.bin`, the same
 file on every machine (`onekvm-machine-files.inc` in `onekvm-distro`); factory
-reset uses it. This repository supplies only the other presets.
+reset uses it.
 
 Display settings and the editor label known presets as `width×height @ refresh Hz`
 using the preferred mode and nominal refresh rate. `factory` is labelled
@@ -91,9 +83,10 @@ EDID checksums and timing bounds are checked, but unusual modes still depend
 on the source GPU, loopout display and capture firmware; their presence does
 not mean every mode has been verified on hardware.
 
-Pro presets and the Pro capture chip hook live in `onekvm-nanokvm-pro-machine`.
+The Pro capture chip hook lives in `onekvm-nanokvm-pro-machine`.
 
-Capture chip initialization is shared by Pro and Cube/PCIe. Executable hooks
+Capture chip initialization, shared by Pro and Cube/PCIe, comes from
+`onekvm-system-lifecycle` (`capture-chip-init/`). Executable hooks
 in `/usr/libexec/onekvm/capture-chip-init.d/` run in filename order before
 MMF modules and Core. Firmware updates use the `10-` prefix and chip
 information uses `20-`; a failed hook stops the remaining hooks and leaves
@@ -133,7 +126,7 @@ FIP starts no C906L image. Missing magic or a fresh ACK makes the early module
 probe and draw to the Cube / PCIe OLED directly. The normal system OLED service
 continues to use C906L; this hardware-probing path is specific to initramfs.
 
-Pro Desk uses a single-draw RGB565 [boot splash](boot-splash/README.md) instead.
+Pro Desk uses a single-draw RGB565 [boot splash](https://github.com/onekvm/onekvm-nanokvm-pro-machine/tree/main/boot-splash) instead.
 It shows the OneKVM logo before storage initialization, English installation
 stages on fresh images, and the boot logo until the normal screen service takes
 over. Display failures do not prevent installation or boot.
@@ -149,8 +142,9 @@ invocation has a 15-second userspace timeout and 2-second kill grace period;
 kernel I/O stalls can still outlive a userspace timeout. Mounted partitions
 and whole disks are rejected by device number, including mount aliases.
 
-`storage/storage-layout.sh`, `storage/build-image.py`, and the firstboot hook
-are shared by Cube/PCIe, Pro SD, and Pro eMMC. Profiles define geometry;
+`storage-layout.sh` and `build-image.py` from
+[onekvm-system-lifecycle](https://github.com/onekvm/onekvm-system-lifecycle/tree/main/storage)
+and this repository’s firstboot hook are shared by Cube/PCIe, Pro SD, and Pro eMMC. Profiles define geometry;
 root parameters select the medium and slot, and ambiguous devices are rejected.
 SD installers are compact carriers expanded on first boot. Pro eMMC uses
 cmdline partitions and preserves the vendor bootloader prefix.
