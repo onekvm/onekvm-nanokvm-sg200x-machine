@@ -14,16 +14,11 @@
 - 首次启动时迁移为 NanoKVM A/B rootfs 和 userdata 分区布局；
 - initramfs 早期 OLED 状态模块；
 - Pro Desk 的启动 Logo 和系统安装进度画面；
-- NanoKVM 存储创建和挂载服务；
-- RAUC slot 健康确认和失败处理。
+- NanoKVM 存储创建和挂载服务。
 
-开机验证完成后，RAUC 槽位状态会缓存在 `/run/onekvm`，RAUC D-Bus 服务随即
-停止。只读升级状态查询使用缓存；执行升级或切换槽位时会使缓存失效，并按需
-启动 RAUC。
-
-正常启动及槽位验证完成后，`onekvm-boot-success.timer` 开始计时；两分钟后确认
-OneKVM 仍在运行，再删除 `/boot/boot_retry_time.txt`。initramfs 计数及第十次
-启动进入 Recovery 的逻辑由 `onekvm-nanokvm-recovery` 维护。
+RAUC 槽位健康确认和启动计数清零（`onekvm-boot-success.timer`）来自
+`onekvm-system-lifecycle`。initramfs 计数及第十次启动进入 Recovery 的逻辑由
+`onekvm-nanokvm-recovery` 维护。
 
 这些生命周期组件依赖 NanoKVM SD 分区布局、启动标记、GPIO/OLED 拓扑和机器
 服务，因此和机器支持代码放在同一个仓库中维护。
