@@ -14,7 +14,6 @@ The repository provides:
 - systemd, udev, and module-loading integration files.
 - first-boot migration to the NanoKVM A/B rootfs and userdata layout;
 - an early initramfs OLED status module;
-- the Pro Desk startup logo and installation progress splash;
 - NanoKVM storage provisioning and mount services.
 
 RAUC slot health confirmation and the boot counter cleanup
@@ -128,7 +127,7 @@ FIP starts no C906L image. Missing magic or a fresh ACK makes the early module
 probe and draw to the Cube / PCIe OLED directly. The normal system OLED service
 continues to use C906L; this hardware-probing path is specific to initramfs.
 
-Pro Desk uses a single-draw RGB565 [boot splash](boot-splash/README.md) instead.
+Pro Desk uses a single-draw RGB565 [boot splash](https://github.com/onekvm/onekvm-nanokvm-pro-machine/tree/main/boot-splash) instead.
 It shows the OneKVM logo before storage initialization, English installation
 stages on fresh images, and the boot logo until the normal screen service takes
 over. Display failures do not prevent installation or boot.
