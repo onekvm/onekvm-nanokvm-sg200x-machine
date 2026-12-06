@@ -9,7 +9,6 @@
 - I2C 探针和板型检测脚本；
 - Alpha、Beta、PCIe 和 Lite 的 GPIO ATX 配置；
 - OneKVM 机器能力描述；
-- NanoKVM 只读 EDID 预设；
 - systemd、udev 和内核模块加载配置。
 - 首次启动时迁移为 NanoKVM A/B rootfs 和 userdata 分区布局；
 - initramfs 早期 OLED 状态模块；
@@ -46,11 +45,10 @@ Core 取此值与视频后端上限的较小值；手动码率仍使用后端支
 
 ## EDID 预设
 
-机型包将对应机型的 EDID 预设安装到 `/usr/share/onekvm/edid/presets/`。
+机型包将 `onekvm-distro` 维护的预设安装到 `/usr/share/onekvm/edid/presets/`。
 Core 显示设置和 EDID 编辑器读取同一个目录，未安装编辑器时预设仍可使用。
 机型包同时安装 `factory.edid.bin` 和 `1080p60.edid.bin`，所有机型是同一个
-文件（`onekvm-distro` 的 `onekvm-machine-files.inc`），恢复出厂 EDID 使用这一份；
-本仓库只提供其余适合自身硬件的预设。
+文件（`onekvm-distro` 的 `onekvm-machine-files.inc`），恢复出厂 EDID 使用这一份。
 
 显示设置和编辑器按首选模式及标称刷新率，将已知预设统一显示为
 `宽×高 @ 刷新率 Hz`，`factory` 显示为“出厂预设”。
@@ -84,7 +82,7 @@ HDMI TMDS 时钟上限覆盖所有声明的时序，包括 VGA 回退，并按 5
 已校验 EDID 校验和、时序及上限；非常规模式仍取决于源显卡、环出显示器与采集固件，
 预设存在不代表所有模式均已完成实机采集验证。
 
-Pro 的预设和采集芯片 hook 在 `onekvm-nanokvm-pro-machine` 仓库。
+Pro 的采集芯片 hook 在 `onekvm-nanokvm-pro-machine` 仓库。
 
 Pro 与 Cube/PCIe 共用采集芯片初始化服务，由 `onekvm-system-lifecycle` 的
 `capture-chip-init/` 提供。它在 MMF 模块和 Core 启动前按文件名顺序执行 `/usr/libexec/onekvm/capture-chip-init.d/` 下的可执行 hook：固件升级

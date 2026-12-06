@@ -10,7 +10,6 @@ The repository provides:
 - a small I2C probe and board-detection script;
 - Alpha, Beta, PCIe, and Lite GPIO ATX profiles;
 - the OneKVM machine capability description;
-- read-only NanoKVM EDID presets;
 - systemd, udev, and module-loading integration files.
 - first-boot migration to the NanoKVM A/B rootfs and userdata layout;
 - an early initramfs OLED status module;
@@ -40,12 +39,12 @@ The recipe keeps its existing package name for upgrade compatibility.
 
 ## EDID presets
 
-The machine package installs its model-specific presets under
+The machine package installs the presets maintained in `onekvm-distro` under
 `/usr/share/onekvm/edid/presets/`. Core Display settings and the EDID editor
 read this same directory, and presets remain available without the editor.
 The package also installs `factory.edid.bin` and `1080p60.edid.bin`, the same
 file on every machine (`onekvm-machine-files.inc` in `onekvm-distro`); factory
-reset uses it. This repository supplies only the other presets.
+reset uses it.
 
 Display settings and the editor label known presets as `width×height @ refresh Hz`
 using the preferred mode and nominal refresh rate. `factory` is labelled
@@ -85,7 +84,7 @@ EDID checksums and timing bounds are checked, but unusual modes still depend
 on the source GPU, loopout display and capture firmware; their presence does
 not mean every mode has been verified on hardware.
 
-Pro presets and the Pro capture chip hook live in `onekvm-nanokvm-pro-machine`.
+The Pro capture chip hook lives in `onekvm-nanokvm-pro-machine`.
 
 Capture chip initialization, shared by Pro and Cube/PCIe, comes from
 `onekvm-system-lifecycle` (`capture-chip-init/`). Executable hooks
