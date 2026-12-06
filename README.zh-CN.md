@@ -12,7 +12,6 @@
 - systemd、udev 和内核模块加载配置。
 - 首次启动时迁移为 NanoKVM A/B rootfs 和 userdata 分区布局；
 - initramfs 早期 OLED 状态模块；
-- Pro Desk 的启动 Logo 和系统安装进度画面；
 - NanoKVM 存储创建和挂载服务。
 
 RAUC 槽位健康确认和启动计数清零（`onekvm-boot-success.timer`）来自
@@ -113,7 +112,7 @@ initramfs 的安装与恢复画面优先交给 C906L，发送命令后必须在 
 证明显示服务可用。没有有效标记或新 ACK 时，早期模块探测 Cube / PCIe OLED 并直接绘制。
 普通系统的 OLED 服务仍通过 C906L 工作，不使用这条 initramfs 硬件探测路径。
 
-Pro Desk 使用单次绘制的 RGB565 [启动画面](boot-splash/README.md)：在存储初始化
+Pro Desk 使用单次绘制的 RGB565 [启动画面](https://github.com/onekvm/onekvm-nanokvm-pro-machine/tree/main/boot-splash)：在存储初始化
 之前显示 OneKVM Logo，新镜像首启时显示英文安装阶段，随后保留启动画面直到常规
 屏幕服务接管。显示失败不会阻止安装或启动。
 
