@@ -1,12 +1,14 @@
 CC ?= cc
 CFLAGS ?= -O2
 
-.PHONY: all clean test-boot-splash
+.PHONY: all clean test test-boot-splash
 
 all: onekvm-machine-nanokvm-i2c-probe
 
 onekvm-machine-nanokvm-i2c-probe: src/onekvm-machine-nanokvm-detect.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) $< -o $@
+
+test: test-boot-splash
 
 test-boot-splash:
 	@work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
