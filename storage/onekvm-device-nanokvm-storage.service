@@ -7,6 +7,6 @@ Conflicts=umount.target
 
 [Service]
 Type=oneshot
-ExecStart=/bin/mount -t vfat -o noatime /dev/mmcblk0p1 /boot
+ExecStart=/bin/mount -t vfat -o noatime,fmask=0177,dmask=0077 /dev/mmcblk0p1 /boot
 ExecStop=/bin/umount /boot
 RemainAfterExit=yes
