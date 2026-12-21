@@ -68,3 +68,11 @@ if [ -n "${ONEKVM_TEST_EROFS:-}" ]; then
     [ "$rootfs_bytes_used" -eq "$(wc -c <"$ONEKVM_TEST_EROFS")" ]
 fi
 echo 'rootfs A size: SquashFS and EROFS headers, 48-bit and 4 GiB rejection PASS'
+
+# The filesystem ends before the tree. Missing metadata must stop migration.
+printf '%s\n' '#!/bin/sh' '[ "$1" = size ] && echo 111820800' >"$work/onekvm-root-verity"
+chmod +x "$work/onekvm-root-verity"
+PATH="$work:$PATH"
+expect_size squash squashfs 111820800
+printf '%s\n' '#!/bin/sh' 'exit 1' >"$work/onekvm-root-verity"
+expect_die squash squashfs 'cannot determine protected'
