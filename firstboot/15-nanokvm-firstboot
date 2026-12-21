@@ -423,6 +423,12 @@ nanokvm_read_words() {
 # superblock + 36) << blkszbits (u8 at superblock + 12), superblock at 1024;
 # 48-bit block counts are rejected.
 nanokvm_root_bytes() {
+    # The boot descriptor includes the hash tree and parity beyond bytes_used.
+    if command -v onekvm-root-verity >/dev/null 2>&1; then
+        rootfs_bytes_used=$(onekvm-root-verity size) ||
+            nanokvm_die "cannot determine protected rootfs size"
+        return
+    fi
     case "$2" in
         squashfs)
             nanokvm_read_words "$1" 40 4
